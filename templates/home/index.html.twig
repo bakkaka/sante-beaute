@@ -1,0 +1,208 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Santé & Beauté - Conseils Experts pour votre Bien-être au Quotidien{% endblock %}
+
+{% block meta_description %}
+    Découvrez nos conseils experts en santé naturelle, soins beauté, nutrition et bien-être. 
+    Des articles validés par des professionnels pour prendre soin de vous au quotidien.
+{% endblock %}
+
+{% block og_title %}Santé & Beauté - Conseils Experts Bien-être{% endblock %}
+{% block og_description %}Conseils santé et beauté validés par des professionnels. Découvrez nos astuces pour votre bien-être quotidien.{% endblock %}
+{% block og_image %}{{ absolute_url(asset('images/og-image-sante-beaute.jpg')) }}{% endblock %}
+
+{% block canonical %}{{ url('app_home_index') }}{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    {# Hero Section #}
+    <section class="text-center mb-5 py-5 bg-light rounded">
+        <h1 class="display-4 mb-3" itemprop="headline">Bienvenue sur Santé & Beauté</h1>
+        <p class="lead text-muted mb-4" itemprop="description">
+            Votre source de conseils experts pour prendre soin de votre santé 
+            et de votre beauté au quotidien
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="#sante" class="btn btn-primary btn-lg" title="Découvrir nos conseils santé">
+                💪 Santé & Bien-être
+            </a>
+            <a href="#beaute" class="btn btn-outline-primary btn-lg" title="Explorer nos tips beauté">
+                ✨ Soins Beauté
+            </a>
+        </div>
+    </section>
+
+    {# Derniers Articles #}
+    <section class="mb-5" itemscope itemtype="https://schema.org/ItemList">
+        <h2 class="h3 mb-4 text-center">📚 Nos Derniers Articles</h2>
+        <div class="row">
+            {% for post in latest_posts %}
+                <div class="col-md-6 col-lg-4 mb-4" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+                    <meta itemprop="position" content="{{ loop.index }}">
+                    <article class="card h-100 shadow-sm" itemscope itemtype="https://schema.org/BlogPosting">
+                       {% if post.images is not empty %}
+    {# Afficher la première image #}
+    {% set firstImage = post.images.first() %}
+    <img src="{{ asset(firstImage.imageUrl) }}" 
+         class="card-img-top" 
+         alt="{{ post.title }}"
+         style="height: 200px; object-fit: cover;"
+         itemprop="image">
+{% endif %}
+                        
+                        <div class="card-body">
+                            {% if post.category %}
+                                <span class="badge bg-primary mb-2" itemprop="articleSection">
+                                    {{ post.category.name }}
+                                </span>
+                            {% endif %}
+                            
+                            <h3 class="card-title h5" itemprop="headline">
+                                <a href="{{ path('app_post_show', {'slug': post.slug}) }}" 
+                                   class="text-decoration-none text-dark"
+                                   title="Lire {{ post.title }}"
+                                   itemprop="url">
+                                    {{ post.title }}
+                                </a>
+                            </h3>
+                            
+                            <p class="card-text text-muted" itemprop="description">
+                                {% set excerpt = post.content|striptags %}
+                                {{ excerpt|length > 100 ? excerpt|slice(0, 100) ~ '...' : excerpt }}
+                            </p>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted" itemprop="datePublished" content="{{ post.publishedAt|date('Y-m-d') }}">
+                                    {{ post.publishedAt|date('d/m/Y') }}
+                                </small>
+                                <a href="{{ path('app_post_show', {'slug': post.slug}) }}" 
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Lire l'article {{ post.title }}">
+                                    Lire
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            {% else %}
+                <div class="col-12">
+                    <div class="alert alert-info text-center">
+                        <p class="mb-0">Aucun article publié pour le moment.</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{{ path('app_post_index') }}" class="btn btn-outline-secondary" title="Voir tous nos articles">
+                Voir tous les articles →
+            </a>
+        </div>
+    </section>
+
+    {# Catégories Principales #}
+    <div class="row">
+        {# Santé #}
+        <div class="col-md-6 mb-4" id="sante">
+            <div class="card h-100 shadow">
+                <div class="card-body text-center py-5">
+                    <div class="mb-4">
+                        <span class="display-1">💪</span>
+                    </div>
+                    <h2 class="card-title h3">Santé & Bien-être</h2>
+                    <p class="card-text lead">
+                        Conseils experts en nutrition, médecine douce, fitness 
+                        et bien-être naturel pour une santé optimale.
+                    </p>
+                    {% if sante_category %}
+                        <a href="{{ path('app_category_show', {'slug': sante_category.slug}) }}" 
+                           class="btn btn-primary btn-lg mt-3"
+                           title="Explorer tous nos articles santé">
+                            Explorer la santé
+                        </a>
+                    {% else %}
+                        <p class="text-muted">Catégorie santé à venir</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {# Beauté #}
+        <div class="col-md-6 mb-4" id="beaute">
+            <div class="card h-100 shadow">
+                <div class="card-body text-center py-5">
+                    <div class="mb-4">
+                        <span class="display-1">✨</span>
+                    </div>
+                    <h2 class="card-title h3">Soins Beauté</h2>
+                    <p class="card-text lead">
+                        Astuces beauté, routines skincare, maquillage naturel 
+                        et soins personnels pour une beauté radieuse.
+                    </p>
+                    {% if beaute_category %}
+                        <a href="{{ path('app_category_show', {'slug': beaute_category.slug}) }}" 
+                           class="btn btn-outline-primary btn-lg mt-3"
+                           title="Découvrir nos conseils beauté">
+                            Explorer la beauté
+                        </a>
+                    {% else %}
+                        <p class="text-muted">Catégorie beauté à venir</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Section Avantages #}
+    <section class="my-5 py-5 bg-light rounded">
+        <div class="row text-center">
+            <div class="col-md-4 mb-4">
+                <div class="mb-3">
+                    <span class="display-4">✅</span>
+                </div>
+                <h3 class="h5">Contenu Expert</h3>
+                <p class="text-muted">Articles rédigés et validés par des professionnels de santé et beauté</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="mb-3">
+                    <span class="display-4">🔄</span>
+                </div>
+                <h3 class="h5">Mise à Jour Régulière</h3>
+                <p class="text-muted">Nouveaux articles chaque semaine avec les dernières tendances</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="mb-3">
+                    <span class="display-4">🌿</span>
+                </div>
+                <h3 class="h5">Approche Naturelle</h3>
+                <p class="text-muted">Conseils privilégiant les solutions naturelles et durables</p>
+            </div>
+        </div>
+    </section>
+
+    {# Newsletter #}
+    <section class="card bg-primary text-white mb-5">
+        <div class="card-body text-center py-5">
+            <h2 class="h3 mb-3">💌 Restez Informé</h2>
+            <p class="lead mb-4">
+                Recevez nos meilleurs conseils santé et beauté directement dans votre boîte mail
+            </p>
+            <form class="row g-3 justify-content-center">
+                <div class="col-md-6">
+                    <input type="email" class="form-control form-control-lg" 
+                           placeholder="Votre adresse email" required
+                           aria-label="Votre adresse email">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-light btn-lg w-100">
+                        S'inscrire
+                    </button>
+                </div>
+            </form>
+            <small class="d-block mt-3 opacity-75">
+                Sans spam, désinscription à tout moment
+            </small>
+        </div>
+    </section>
+</div>
+{% endblock %}

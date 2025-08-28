@@ -1,0 +1,109 @@
+<div class="col-md-8 mx-auto">
+    {{ form_start(form) }}
+
+    {# Nom de la catégorie #}
+    <div class="mb-3">
+        {{ form_label(form.name, 'Nom', {'label_attr': {'class': 'form-label'}}) }}
+        {{ form_widget(form.name, {'attr': {'class': 'form-control', 'id': 'category_name'}}) }}
+        {{ form_errors(form.name) }}
+    </div>
+
+    {# Slug #}
+    <div class="mb-3">
+        {{ form_label(form.slug, 'Slug (URL)', {'label_attr': {'class': 'form-label'}}) }}
+        {{ form_widget(form.slug, {'attr': {'class': 'form-control', 'id': 'category_slug'}}) }}
+        <small class="form-text text-muted">
+            Si vous laissez vide, il sera généré automatiquement.
+        </small>
+        {{ form_errors(form.slug) }}
+    </div>
+
+    {# NOUVEAU CHAMP : Description #}
+    <div class="mb-3">
+        {{ form_label(form.description, 'Description', {'label_attr': {'class': 'form-label'}}) }}
+        {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 5}}) }}
+        <small class="form-text text-muted">
+            Description optimisée SEO (150-160 caractères recommandés). Visible sur la page catégorie.
+        </small>
+        {{ form_errors(form.description) }}
+    </div>
+
+    {# Traductions (locale + name seulement) #}
+    <h5>Traductions</h5>
+    <div id="translations-container" data-prototype="{{ form_widget(form.translations.vars.prototype)|e('html_attr') }}">
+        {% for translation in form.translations %}
+            <div class="translation-item border p-2 mb-2">
+                <div class="mb-2">
+                    {{ form_label(translation.locale, 'Langue', {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(translation.locale, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(translation.locale) }}
+                </div>
+                <div class="mb-2">
+                    {{ form_label(translation.name, 'Nom traduit', {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(translation.name, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(translation.name) }}
+                </div>
+                <button type="button" class="btn btn-danger remove-translation">
+                    <i class="bi bi-trash"></i> Supprimer
+                </button>
+            </div>
+        {% endfor %}
+    </div>
+
+    <button type="button" class="btn btn-secondary mb-3" id="add-translation">
+        <i class="bi bi-plus-circle"></i> Ajouter une traduction
+    </button>
+
+    {# Bouton d'enregistrement #}
+    <button class="btn btn-success">
+        <i class="bi bi-check-circle"></i> {{ button_label|default('Enregistrer') }}
+    </button>
+
+    {{ form_end(form) }}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // --- Slug auto ---
+    const nameInput = document.getElementById('category_name');
+    const slugInput = document.getElementById('category_slug');
+
+    if (nameInput && slugInput) {
+        nameInput.addEventListener('input', function() {
+            // Ne génère le slug que si le champ slug est vide ou identique à l'ancien nom
+            if (!slugInput.value || slugInput.value === this.defaultValue?.toLowerCase().replace(/[^a-z0-9]+/g, '-')) {
+                let slug = this.value.toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '');
+                slugInput.value = slug;
+            }
+        });
+    }
+
+    // --- Traductions dynamiques ---
+    const container = document.getElementById('translations-container');
+    const addBtn = document.getElementById('add-translation');
+    let index = container.querySelectorAll('.translation-item').length;
+
+    addBtn.addEventListener('click', function() {
+        const prototype = container.dataset.prototype;
+        const newForm = prototype.replace(/__name__/g, index);
+        const div = document.createElement('div');
+        div.classList.add('translation-item', 'border', 'p-2', 'mb-2');
+        div.innerHTML = newForm + '<button type="button" class="btn btn-danger remove-translation"><i class="bi bi-trash"></i> Supprimer</button>';
+        container.appendChild(div);
+
+        div.querySelector('.remove-translation').addEventListener('click', function() {
+            div.remove();
+        });
+
+        index++;
+    });
+
+    container.querySelectorAll('.remove-translation').forEach(btn => {
+        btn.addEventListener('click', function() {
+            btn.closest('.translation-item').remove();
+        });
+    });
+});
+</script>

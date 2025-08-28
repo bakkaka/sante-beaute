@@ -1,3 +1,30 @@
-body {
-    background-color: skyblue;
+/* assets/styles/app.css */
+.image-item {
+    transition: all 0.3s ease;
+}
+
+.image-item:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.btn-remove-image {
+    transition: all 0.2s ease;
+}
+
+.btn-remove-image:hover {
+    transform: scale(1.05);
+}
+
+.card-header {
+    border-bottom: none;
+}
+
+.needs-validation .form-control:invalid,
+.needs-validation .form-select:invalid {
+    border-color: #dc3545;
+}
+
+.needs-validation .form-control:valid,
+.needs-validation .form-select:valid {
+    border-color: #198754;
 }

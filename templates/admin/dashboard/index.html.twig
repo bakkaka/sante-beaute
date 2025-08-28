@@ -1,0 +1,162 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de Bord - Administration{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4">
+    <div class="row">
+        {# Sidebar #}
+        <div class="col-md-3 col-lg-2 bg-dark text-white vh-100 position-fixed">
+            <div class="p-3">
+                <h5 class="text-center mb-4">🏥 Santé & Beauté</h5>
+                
+                <nav class="nav flex-column">
+                    <a class="nav-link text-white active" href="{{ path('admin_dashboard') }}">
+                        📊 Dashboard
+                    </a>
+                    <a class="nav-link text-white" href="{{ path('admin_post_index') }}">
+                        📝 Articles
+                    </a>
+                    <a class="nav-link text-white" href="{{ path('admin_category_index') }}">
+                        📂 Catégories
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a class="nav-link text-white" href="{{ path('app_home_index') }}">
+                        🌐 Voir le site
+                    </a>
+                    <a class="nav-link text-danger" href="{{ path('app_logout') }}">
+                        🚪 Déconnexion
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        {# Main Content #}
+        <div class="col-md-9 col-lg-10 ms-auto">
+            <div class="p-4">
+                <h1 class="h3 mb-4">📊 Tableau de Bord</h1>
+
+                {# Stats Cards #}
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ stats.total_posts }}</h5>
+                                <p class="card-text">Articles Total</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ stats.published_posts }}</h5>
+                                <p class="card-text">Articles Publiés</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-warning text-dark">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ stats.draft_posts }}</h5>
+                                <p class="card-text">Brouillons</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-info text-white">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ stats.total_categories }}</h5>
+                                <p class="card-text">Catégories</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# Derniers Articles #}
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">📰 Derniers Articles</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Titre</th>
+                                        <th>Catégorie</th>
+                                        <th>Statut</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for post in stats.latest_posts %}
+                                        <tr>
+                                            <td>{{ post.title|u.truncate(30, '...') }}</td>
+                                            <td>
+                                                <span class="badge bg-primary">
+                                                    {{ post.category.name|default('Non catégorisé') }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-{{ post.published ? 'success' : 'warning' }}">
+                                                    {{ post.published ? 'Publié' : 'Brouillon' }}
+                                                </span>
+                                            </td>
+                                            <td>{{ post.createdAt|date('d/m/Y') }}</td>
+                                            <td>
+                                                <a href="{{ path('admin_post_edit', {'id': post.id}) }}" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    ✏️
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="5" class="text-center">Aucun article</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                {# Quick Actions #}
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="card-title mb-0">⚡ Actions Rapides</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-grid gap-2">
+                                    <a href="{{ path('admin_post_new') }}" class="btn btn-primary">
+                                        ➕ Nouvel Article
+                                    </a>
+                                    <a href="{{ path('admin_category_new') }}" class="btn btn-outline-primary">
+                                        📁 Nouvelle Catégorie
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="card-title mb-0">📈 Statistiques</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="text-center">
+                                    <div class="display-4 text-primary">{{ stats.total_posts }}</div>
+                                    <p class="text-muted">Articles au total</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

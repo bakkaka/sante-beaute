@@ -1,0 +1,151 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Catégorie {{ category.name }} - Articles et Conseils Experts | {{ parent() }}{% endblock %}
+
+{% block meta_description %}
+    Découvrez tous nos articles sur {{ category.name }}. Conseils experts, astuces et guides complets 
+    pour votre santé et beauté au quotidien. {{ category.description ? category.description|slice(0, 150) }}
+{% endblock %}
+
+{% block og_title %}Catégorie {{ category.name }} - Articles et Conseils Experts{% endblock %}
+{% block og_description %}Explorez nos articles {{ category.name }} : conseils validés par des professionnels pour votre bien-être.{% endblock %}
+
+{% block canonical %}{{ url('app_category_show', {'slug': category.slug}) }}{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{{ path('app_home_index') }}" title="Accueil">Accueil</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{{ path('app_category_index') }}" title="Toutes les catégories">Catégories</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
+        </ol>
+    </nav>
+    
+    <header class="mb-5">
+        <h1 class="mb-3" itemprop="name">Catégorie : {{ category.name }}</h1>
+        
+        {% if category.description %}
+            <p class="lead text-muted" itemprop="description">
+                {{ category.description }}
+            </p>
+        {% endif %}
+    </header>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            {% if posts is not empty %}
+                <div class="row" itemscope itemtype="https://schema.org/ItemList">
+                    {% for post in posts %}
+                        <div class="col-md-6 mb-4" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+                            <meta itemprop="position" content="{{ loop.index }}">
+                            <div class="card h-100 shadow-sm" itemscope itemtype="https://schema.org/BlogPosting">
+                                {% if post.image %}
+                                    <img src="{{ asset('uploads/posts/' ~ post.image) }}" 
+                                         class="card-img-top" 
+                                         alt="{{ post.title }}"
+                                         style="height: 200px; object-fit: cover;"
+                                         itemprop="image">
+                                {% endif %}
+                                
+                                <div class="card-body">
+                                    <h2 class="card-title h5" itemprop="headline">
+                                        <a href="{{ path('app_post_show', {'slug': post.slug}) }}" 
+                                           class="text-decoration-none text-dark"
+                                           title="Lire {{ post.title }}"
+                                           itemprop="url">
+                                            {{ post.title }}
+                                        </a>
+                                    </h2>
+                                    
+                                    <p class="card-text text-muted" itemprop="description">
+                                        {% set content = post.content|striptags %}
+                                        {{ content|length > 120 ? content|slice(0, 120) ~ '...' : content }}
+                                    </p>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted" itemprop="datePublished" content="{{ post.publishedAt|date('Y-m-d') }}">
+                                            {{ post.publishedAt|date('d/m/Y') }}
+                                        </small>
+                                        <a href="{{ path('app_post_show', {'slug': post.slug}) }}" 
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Lire l'article {{ post.title }}"
+                                           aria-label="Lire la suite de {{ post.title }}">
+                                            Lire la suite
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <p class="mb-0">Aucun article n'a été trouvé dans cette catégorie.</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h5 mb-0">Informations sur la catégorie</h2>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <strong>Nombre d'articles :</strong> 
+                        <span class="badge bg-primary">{{ posts|length }}</span>
+                    </p>
+                    
+                    {% if category.createdAt %}
+                        <p class="mb-0">
+                            <strong>Créée le :</strong> 
+                            {{ category.createdAt|date('d/m/Y') }}
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h2 class="h5 mb-0">Autres catégories populaires</h2>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for otherCategory in categories|slice(0, 5) %}
+                            {% if otherCategory.id != category.id and otherCategory.posts|length > 0 %}
+                                <li class="list-group-item">
+                                    <a href="{{ path('app_category_show', {'slug': otherCategory.slug}) }}" 
+                                       class="text-decoration-none d-flex justify-content-between align-items-center"
+                                       title="Voir {{ otherCategory.name }}">
+                                        {{ otherCategory.name }}
+                                        <span class="badge bg-secondary">{{ otherCategory.posts|length }}</span>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        {% else %}
+                            <li class="list-group-item text-muted">Aucune autre catégorie</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h2 class="h6 mb-0">💡 Conseil du jour</h2>
+                </div>
+                <div class="card-body">
+                    <p class="small mb-0">
+                        Explorez nos différentes catégories pour découvrir des conseils personnalisés 
+                        selon vos besoins spécifiques en santé et beauté.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

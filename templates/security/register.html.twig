@@ -1,0 +1,194 @@
+{# templates/security/register.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-center">Créer un compte</h3>
+                </div>
+                <div class="card-body">
+                    {{ form_start(registrationForm, {'attr': {'novalidate': 'novalidate', 'class': 'needs-validation'}}) }}
+                        
+                        {# Affichage des erreurs globales du formulaire #}
+                        {% if registrationForm.vars.errors|length > 0 %}
+                            <div class="alert alert-danger">
+                                {{ form_errors(registrationForm) }}
+                            </div>
+                        {% endif %}
+
+                        {# Messages flash #}
+                        {% for flash_error in app.flashes('error') %}
+                            <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
+                        {% endfor %}
+                        {% for flash_success in app.flashes('success') %}
+                            <div class="alert alert-success" role="alert">{{ flash_success }}</div>
+                        {% endfor %}
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(registrationForm.prenom, 'Prénom *') }}
+                                    {{ form_widget(registrationForm.prenom, {
+                                        'attr': {
+                                            'class': 'form-control' ~ (registrationForm.prenom.vars.errors|length > 0 ? ' is-invalid' : ''),
+                                            'placeholder': 'Votre prénom',
+                                            'required': true
+                                        }
+                                    }) }}
+                                    <div class="invalid-feedback">
+                                        {{ form_errors(registrationForm.prenom) }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    {{ form_label(registrationForm.nom, 'Nom *') }}
+                                    {{ form_widget(registrationForm.nom, {
+                                        'attr': {
+                                            'class': 'form-control' ~ (registrationForm.nom.vars.errors|length > 0 ? ' is-invalid' : ''),
+                                            'placeholder': 'Votre nom',
+                                            'required': true
+                                        }
+                                    }) }}
+                                    <div class="invalid-feedback">
+                                        {{ form_errors(registrationForm.nom) }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            {{ form_label(registrationForm.email, 'Email *') }}
+                            {{ form_widget(registrationForm.email, {
+                                'attr': {
+                                    'class': 'form-control' ~ (registrationForm.email.vars.errors|length > 0 ? ' is-invalid' : ''),
+                                    'placeholder': 'votre@email.com',
+                                    'required': true
+                                }
+                            }) }}
+                            <div class="invalid-feedback">
+                                {{ form_errors(registrationForm.email) }}
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            {{ form_label(registrationForm.username, 'Nom d\'utilisateur *') }}
+                            {{ form_widget(registrationForm.username, {
+                                'attr': {
+                                    'class': 'form-control' ~ (registrationForm.username.vars.errors|length > 0 ? ' is-invalid' : ''),
+                                    'placeholder': 'Votre pseudo',
+                                    'required': true
+                                }
+                            }) }}
+                            <div class="invalid-feedback">
+                                {{ form_errors(registrationForm.username) }}
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            {{ form_label(registrationForm.plainPassword, 'Mot de passe *') }}
+                            {{ form_widget(registrationForm.plainPassword, {
+                                'attr': {
+                                    'class': 'form-control' ~ (registrationForm.plainPassword.vars.errors|length > 0 ? ' is-invalid' : ''),
+                                    'placeholder': 'Minimum 6 caractères',
+                                    'required': true
+                                }
+                            }) }}
+                            <div class="invalid-feedback">
+                                {{ form_errors(registrationForm.plainPassword) }}
+                            </div>
+                            <small class="form-text text-muted">Le mot de passe doit contenir au moins 6 caractères.</small>
+                        </div>
+
+                        <div class="form-group form-check">
+                            {{ form_widget(registrationForm.agreeTerms, {
+                                'attr': {
+                                    'class': 'form-check-input' ~ (registrationForm.agreeTerms.vars.errors|length > 0 ? ' is-invalid' : ''),
+                                    'required': true
+                                }
+                            }) }}
+                            {{ form_label(registrationForm.agreeTerms, 'J\'accepte les conditions d\'utilisation *', {
+                                'label_attr': {'class': 'form-check-label'}
+                            }) }}
+                            <div class="invalid-feedback">
+                                {{ form_errors(registrationForm.agreeTerms) }}
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block mt-3">
+                            <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                            S'inscrire
+                        </button>
+                    {{ form_end(registrationForm) }}
+
+                    <div class="mt-3 text-center">
+                        <p>Déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# JavaScript pour améliorer l'UX #}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const submitButton = form.querySelector('button[type="submit"]');
+    const spinner = submitButton.querySelector('.spinner-border');
+    
+    form.addEventListener('submit', function() {
+        // Afficher le spinner de chargement
+        spinner.classList.remove('d-none');
+        submitButton.disabled = true;
+    });
+    
+    // Validation en temps réel
+    const inputs = form.querySelectorAll('input');
+    inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            this.classList.add('touched');
+            validateField(this);
+        });
+    });
+    
+    function validateField(field) {
+        if (field.classList.contains('touched')) {
+            if (!field.value.trim()) {
+                field.classList.add('is-invalid');
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        }
+    }
+});
+</script>
+
+<style>
+.form-group {
+    margin-bottom: 1rem;
+}
+.invalid-feedback {
+    display: block;
+}
+.card {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+.card-header {
+    background: linear-gradient(45deg, #007bff, #0056b3);
+    color: white;
+}
+.btn-primary {
+    background: linear-gradient(45deg, #007bff, #0056b3);
+    border: none;
+}
+.btn-primary:hover {
+    background: linear-gradient(45deg, #0056b3, #004494);
+}
+</style>
+{% endblock %}

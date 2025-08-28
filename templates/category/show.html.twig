@@ -1,0 +1,118 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Catégorie : {{ category.name }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{{ path('app_home_index') }}">Accueil</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{{ path('app_category_index') }}">Catégories</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <h1 class="mb-4">Catégorie : {{ category.name }}</h1>
+            
+            {#{% if category.description %}
+                <p class="lead text-muted mb-4">{{ category.description }}</p>
+            {% endif %}#}
+            
+            {% if posts is not empty %}
+                <div class="row">
+                    {% for post in posts %}
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100 shadow-sm">
+                                {% if post.image %}
+                                    <img src="{{ asset('uploads/posts/' ~ post.image) }}" 
+                                         class="card-img-top" 
+                                         alt="{{ post.title }}"
+                                         style="height: 200px; object-fit: cover;">
+                                {% endif %}
+                                
+                                <div class="card-body">
+                                    <h2 class="card-title h5">
+                                        <a href="{{ path('app_post_show', {'slug': post.slug}) }}" 
+                                           class="text-decoration-none text-dark">
+                                            {{ post.title }}
+                                        </a>
+                                    </h2>
+                                    
+                                    <p class="card-text text-muted">
+                                        {% set content = post.content|striptags %}
+                                        {{ content|length > 120 ? content|slice(0, 120) ~ '...' : content }}
+                                    </p>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            {{ post.publishedAt|date('d/m/Y') }}
+                                        </small>
+                                        <a href="{{ path('app_post_show', {'slug': post.slug}) }}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            Lire la suite
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <p class="mb-0">Aucun article n'a été trouvé dans cette catégorie.</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Informations</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <strong>Nombre d'articles :</strong> 
+                        <span class="badge bg-primary">{{ posts|length }}</span>
+                    </p>
+                    
+                    {% if category.createdAt %}
+                        <p class="mb-0">
+                            <strong>Créée le :</strong> 
+                            {{ category.createdAt|date('d/m/Y') }}
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Autres catégories</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for otherCategory in categories %}
+                            {% if otherCategory.id != category.id %}
+                                <li class="list-group-item">
+                                    <a href="{{ path('app_category_show', {'slug': otherCategory.slug}) }}" 
+                                       class="text-decoration-none">
+                                        {{ otherCategory.name }}
+                                        <span class="badge bg-secondary float-end">{{ otherCategory.posts|length }}</span>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        {% else %}
+                            <li class="list-group-item text-muted">Aucune autre catégorie</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

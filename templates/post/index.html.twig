@@ -1,0 +1,132 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tous nos articles Santé & Beauté - Conseils Experts | {{ parent() }}{% endblock %}
+
+{% block meta_description %}
+    Découvrez tous nos articles santé et beauté. Conseils experts, astuces bien-être, soins naturels, 
+    routines beauté et actualités pour prendre soin de vous au quotidien.
+{% endblock %}
+
+{% block og_title %}Articles Santé & Beauté - Conseils Experts au Quotidien{% endblock %}
+{% block og_description %}Explorez nos articles santé et beauté : conseils validés par des professionnels pour votre bien-être.{% endblock %}
+
+{% block canonical %}{{ url('app_post_index') }}{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{{ path('app_home_index') }}" title="Accueil">Accueil</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">Articles</li>
+        </ol>
+    </nav>
+    
+    <header class="text-center mb-5">
+        <h1 class="mb-3">Tous nos articles Santé & Beauté</h1>
+        <p class="lead text-muted">
+            Découvrez notre collection complète d'articles rédigés par des experts 
+            pour vous accompagner dans votre routine bien-être quotidienne.
+        </p>
+    </header>
+    
+    {% if posts is not empty %}
+        <div class="row" itemscope itemtype="https://schema.org/ItemList">
+            {% for post in posts %}
+                <div class="col-md-6 col-lg-4 mb-4" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+                    <meta itemprop="position" content="{{ loop.index }}">
+                    <article class="card h-100 shadow-sm" itemscope itemtype="https://schema.org/BlogPosting">
+                        {% if post.image %}
+                            <img src="{{ asset('uploads/posts/' ~ post.image) }}" 
+                                 class="card-img-top" 
+                                 alt="{{ post.title }}"
+                                 style="height: 200px; object-fit: cover;"
+                                 itemprop="image">
+                        {% endif %}
+                        
+                        <div class="card-body">
+                            {% if post.category %}
+                                <span class="badge bg-primary mb-2" itemprop="articleSection">
+                                    {{ post.category.name }}
+                                </span>
+                            {% endif %}
+                            
+                            <h2 class="card-title h5" itemprop="headline">
+                                <a href="{{ path('app_post_show', {'slug': post.slug}) }}" 
+                                   class="text-decoration-none text-dark"
+                                   title="Lire {{ post.title }}"
+                                   itemprop="url">
+                                    {{ post.title }}
+                                </a>
+                            </h2>
+                            
+                            <p class="card-text text-muted" itemprop="description">
+                                {% set excerpt = post.content|striptags %}
+                                {{ excerpt|length > 100 ? excerpt|slice(0, 100) ~ '...' : excerpt }}
+                            </p>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted" itemprop="datePublished" content="{{ post.publishedAt|date('Y-m-d') }}">
+                                    {{ post.publishedAt|date('d/m/Y') }}
+                                </small>
+                                <a href="{{ path('app_post_show', {'slug': post.slug}) }}" 
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Lire l'article {{ post.title }}"
+                                   aria-label="Lire {{ post.title }}">
+                                    Lire
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+        
+        {# Pagination (à implémenter si nécessaire) #}
+        {# <nav aria-label="Pagination des articles">
+            <ul class="pagination justify-content-center">
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" tabindex="-1">Précédent</a>
+                </li>
+                <li class="page-item active">
+                    <a class="page-link" href="#">1</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#">2</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#">3</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#">Suivant</a>
+                </li>
+            </ul>
+        </nav> #}
+        
+    {% else %}
+        <div class="alert alert-info text-center">
+            <p class="mb-0">Aucun article n'a été trouvé.</p>
+        </div>
+    {% endif %}
+    
+    <section class="mt-5 bg-light p-4 rounded">
+        <div class="row">
+            <div class="col-md-6">
+                <h2 class="h5 text-primary">📚 Contenu de Qualité</h2>
+                <p class="small mb-0">
+                    Tous nos articles sont rédigés par des experts et validés 
+                    par des professionnels de santé et beauté.
+                </p>
+            </div>
+            <div class="col-md-6">
+                <h2 class="h5 text-primary">🔄 Mise à Jour Régulière</h2>
+                <p class="small mb-0">
+                    Nous ajoutons régulièrement de nouveaux articles pour vous 
+                    tenir informé des dernières tendances et découvertes.
+                </p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
